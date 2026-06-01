@@ -24,3 +24,11 @@ jobs:
                     file: ./docker/Dockerfile.ws
                     push: true
                     tags: abhiraj028/ws:${{ github.sha }}
+                    
+            - name: Deploy to server
+              run: |
+                echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/ssh_key
+                chmod 600 ~/ssh_key
+                mkdir -p ~/.ssh
+                ssh -o StrictHostKeyChecking=no -i ~/ssh_key root@64.227.147.124 \
+                "docker pull abhiraj028/ws:${{ github.sha }} && docker restart ws"

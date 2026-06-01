@@ -20,9 +20,15 @@ jobs:
             - name: build and push docker image
               uses: docker/build-push-action@v3
               with:
-                    build-args: |
-                        - DATABASE_URL = ${{ secrets.DATABASE_URL }}
                     context: .
-                    file: ./docker/Dockerfile.backend
+                    file: ./docker/Dockerfile.frontend
                     push: true
-                    tags: abhiraj028/backend:${{ github.sha }}
+                    tags: abhiraj028/frontend:${{ github.sha }}
+                    
+            - name: Deploy to server
+              run: |
+                echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/ssh_key
+                chmod 600 ~/ssh_key
+                mkdir -p ~/.ssh
+                ssh -o StrictHostKeyChecking=no -i ~/ssh_key root@64.227.147.124 \
+                "docker pull abhiraj028/frontend:${{ github.sha }} && docker restart frontend"
