@@ -2,14 +2,20 @@ FROM oven/bun:1
 
 WORKDIR /app
 
-COPY package* ./
+ARG DATABASE_URL 
+
+COPY ./packages ./packages
+COPY ./apps/web ./apps/web
+
+COPY ./package.json .
+COPY ./turbo.json .
 
 RUN bun install
 
-COPY . .
-
 RUN bun run generate:db
 
-EXPOSE 8080
+RUN DATABASE_URL=${DATABASE_URL} bun run build
 
-CMD bun start:frontend
+EXPOSE 3000
+
+CMD bun start:web

@@ -2,14 +2,16 @@ FROM oven/bun:1
 
 WORKDIR /app
 
-COPY package* ./
+COPY ./packages ./packages
+COPY ./apps/websocket ./apps/websocket
+
+COPY ./package.json .
+COPY ./turbo.json .
 
 RUN bun install
 
-COPY . .
-
 RUN bun run generate:db
 
-EXPOSE 8080
+EXPOSE 8081
 
 CMD bun start:ws

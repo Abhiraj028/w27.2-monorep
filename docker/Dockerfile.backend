@@ -2,12 +2,13 @@ FROM oven/bun:1
 
 WORKDIR /app
 
-COPY package* ./
+COPY ./packages ./packages
+COPY ./apps/backend ./apps/backend
+
+COPY ./package.json .
+COPY ./turbo.json .
 
 RUN bun install
-
-COPY . .
-
 RUN bun run generate:db
 
 EXPOSE 8080
